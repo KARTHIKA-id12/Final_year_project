@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FamilyShield AI — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080b14;
+    --bg-alt:#0d1120;
+    --surface:#131a2e;
+    --surface-2:#1a2340;
+    --border:#26314f;
+    --border-soft:#1c2540;
+    --violet:#8b6bff;
+    --violet-soft:#6b4fdb;
+    --blue:#4c8dff;
+    --text:#eaedf7;
+    --text-muted:#8b93ae;
+    --text-faint:#5c6584;
+    --danger:#ff5c72;
+    --danger-soft:rgba(255,92,114,0.14);
+    --warning:#ffb454;
+    --warning-soft:rgba(255,180,84,0.14);
+    --success:#37d399;
+    --success-soft:rgba(55,211,153,0.14);
+    --radius:16px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(1200px 800px at 50% -10%, #121b36 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    font-size:17px;
+    line-height:1.5;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  h1,h2,h3,.display{font-family:'Sora',system-ui,sans-serif;}
+  button{font-family:inherit; cursor:pointer;}
+
+  .device{
+    width:100%;
+    max-width:420px;
+    background:var(--bg-alt);
+    border:1px solid var(--border-soft);
+    border-radius:28px;
+    overflow:hidden;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,0.7), 0 0 0 1px rgba(139,107,255,0.04);
+    min-height:780px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:20px 20px 14px;
+    border-bottom:1px solid var(--border-soft);
+    flex-shrink:0;
+  }
+  .backbtn{
+    width:38px; height:38px;
+    border-radius:10px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-muted);
+    flex-shrink:0;
+    transition:background .15s ease;
+  }
+  .backbtn:hover{background:var(--surface-2); color:var(--text);}
+  .backbtn.hidden{visibility:hidden;}
+  .topbar-title{font-family:'Sora',sans-serif; font-weight:600; font-size:16px; letter-spacing:0.2px;}
+  .topbar-sub{font-size:12.5px; color:var(--text-faint); margin-top:1px;}
+
+  .screen{
+    display:none;
+    flex-direction:column;
+    flex:1;
+    padding:22px 20px 26px;
+    overflow-y:auto;
+    animation:fadein .28s ease;
+  }
+  .screen.active{display:flex;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---------- shared components ---------- */
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12.5px; font-weight:600;
+    padding:6px 11px; border-radius:100px;
+    border:1px solid var(--border);
+    color:var(--text-muted);
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%;
+    padding:16px 18px;
+    border-radius:var(--radius-sm);
+    font-size:16px;
+    font-weight:600;
+    border:1px solid transparent;
+    transition:transform .12s ease, filter .15s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{
+    background:linear-gradient(135deg, var(--violet) 0%, var(--violet-soft) 100%);
+    color:#fff;
+    box-shadow:0 10px 24px -10px rgba(139,107,255,0.55);
+  }
+  .btn-primary:hover{filter:brightness(1.07);}
+  .btn-secondary{
+    background:var(--surface-2);
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  .btn-secondary:hover{background:#212c4d;}
+  .btn-danger{
+    background:linear-gradient(135deg, var(--danger) 0%, #c93f52 100%);
+    color:#fff;
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-muted);
+    border:1px solid var(--border);
+  }
+  .btn-lg{padding:20px; font-size:17.5px; border-radius:14px;}
+  .stack{display:flex; flex-direction:column; gap:12px;}
+  .row{display:flex; align-items:center; gap:12px;}
+  .between{justify-content:space-between;}
+  .muted{color:var(--text-muted);}
+  .faint{color:var(--text-faint); font-size:13px;}
+  .divider{height:1px; background:var(--border-soft); margin:16px 0;}
+  .grow{flex:1;}
+  .pill{
+    font-size:12px; font-weight:600; padding:4px 10px; border-radius:100px;
+  }
+  .pill-high{background:var(--danger-soft); color:var(--danger);}
+  .pill-medium{background:var(--warning-soft); color:var(--warning);}
+  .pill-low{background:var(--success-soft); color:var(--success);}
+
+  /* icons */
+  .icon{width:20px; height:20px; flex-shrink:0;}
+  svg{display:block;}
+
+  /* ---------- HOME ---------- */
+  .home-header{padding:6px 2px 20px;}
+  .brand-mark{
+    width:46px; height:46px; border-radius:13px;
+    background:linear-gradient(135deg, var(--violet), var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:14px;
+  }
+  .home-title{font-size:24px; font-weight:700; letter-spacing:-0.3px;}
+  .home-sub{color:var(--text-muted); font-size:14.5px; margin-top:6px; max-width:300px;}
+
+  .stat-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 20px;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius-sm);
+    padding:14px;
+  }
+  .stat-num{font-family:'Sora',sans-serif; font-size:22px; font-weight:700;}
+  .stat-label{font-size:12.5px; color:var(--text-muted); margin-top:3px;}
+
+  .privacy-strip{
+    display:flex; gap:10px; align-items:flex-start;
+    background:linear-gradient(135deg, rgba(139,107,255,0.10), rgba(76,141,255,0.06));
+    border:1px solid rgba(139,107,255,0.25);
+    border-radius:var(--radius-sm);
+    padding:13px 14px;
+    margin-top:8px;
+  }
+  .privacy-strip .icon{color:var(--violet); margin-top:1px;}
+  .privacy-strip-title{font-size:13.5px; font-weight:600; color:var(--text);}
+  .privacy-strip-sub{font-size:12.5px; color:var(--text-muted); margin-top:2px;}
+
+  .arch-link{
+    text-align:center; font-size:13.5px; color:var(--blue);
+    margin-top:16px; font-weight:600;
+  }
+
+  /* ---------- RECORDING ---------- */
+  .caller-card{
+    display:flex; align-items:center; gap:14px;
+    padding:20px 4px;
+  }
+  .caller-avatar{
+    width:58px; height:58px; border-radius:50%;
+    background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-faint);
+    flex-shrink:0;
+  }
+  .caller-name{font-size:18px; font-weight:600;}
+  .caller-meta{color:var(--text-muted); font-size:13.5px; margin-top:2px;}
+
+  .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .info-block{
+    background:var(--surface); border:1px solid var(--border-soft);
+    border-radius:var(--radius-sm); padding:12px 14px;
+  }
+  .info-label{font-size:12px; color:var(--text-faint); margin-bottom:4px;}
+  .info-value{font-size:15px; font-weight:600;}
+
+  .waveform{
+    display:flex; align-items:center; gap:3px;
+    height:64px; padding:0 4px; margin:14px 0 6px;
+  }
+  .wave-bar{
+    flex:1; min-width:2px; max-width:5px;
+    background:var(--border);
+    border-radius:2px;
+    transition:background .2s ease;
+  }
+  .waveform.playing .wave-bar{background:var(--violet); animation:wavepulse 1s ease-in-out infinite;}
+  @keyframes wavepulse{0%,100%{transform:scaleY(0.4);} 50%{transform:scaleY(1);}}
+
+  .progress-track{
+    height:4px; background:var(--surface-2); border-radius:4px; overflow:hidden; margin-top:8px;
+  }
+  .progress-fill{height:100%; width:0%; background:var(--violet); transition:width .2s linear;}
+  .time-row{display:flex; justify-content:space-between; font-size:12px; color:var(--text-faint); margin-top:6px;}
+
+  /* ---------- ANALYSIS STAGES ---------- */
+  .stage-list{display:flex; flex-direction:column; gap:2px; margin-top:8px;}
+  .stage-item{
+    display:flex; align-items:center; gap:12px;
+    padding:14px 4px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .stage-item:last-child{border-bottom:none;}
+  .stage-icon{
+    width:26px; height:26px; border-radius:50%;
+    border:2px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    color:var(--text-faint);
+  }
+  .stage-icon.processing{border-color:var(--violet); border-top-color:transparent; animation:spin .8s linear infinite;}
+  .stage-icon.done{border-color:var(--success); background:var(--success-soft); color:var(--success);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .stage-name{flex:1; font-size:14.5px; font-weight:500;}
+  .stage-status{font-size:12.5px; color:var(--text-faint); font-weight:600;}
+  .stage-status.done{color:var(--success);}
+
+  .lang-chips{display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; min-height:32px;}
+  .chip{
+    font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:100px;
+    background:var(--surface-2); border:1px solid var(--border);
+    opacity:0; transform:translateY(4px);
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .chip.show{opacity:1; transform:translateY(0);}
+
+  /* ---------- TRANSCRIPT ---------- */
+  .translate-toggle{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface); border:1px solid var(--border-soft);
+    border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:16px;
+  }
+  .switch{width:42px; height:24px; border-radius:100px; background:var(--surface-2); border:1px solid var(--border); position:relative; flex-shrink:0;}
+  .switch::after{content:''; position:absolute; width:18px; height:18px; border-radius:50%; background:var(--text-faint); top:2px; left:2px; transition:all .2s ease;}
+  .switch.on{background:var(--violet-soft); border-color:var(--violet);}
+  .switch.on::after{left:20px; background:#fff;}
+
+  .bubble-row{display:flex; margin-bottom:12px;}
+  .bubble{
+    max-width:82%;
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius:16px 16px 16px 4px;
+    padding:12px 14px;
+  }
+  .bubble-tag{font-size:11.5px; color:var(--text-faint); margin-bottom:4px; font-weight:600;}
+  .bubble-text{font-size:15.5px;}
+  .bubble-meaning{font-size:13px; color:var(--text-muted); margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); display:none;}
+  .bubble-meaning.show{display:block;}
+
+  .indicator-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .indicator-chip{
+    font-size:12.5px; font-weight:600; padding:7px 12px; border-radius:100px;
+    background:var(--danger-soft); color:var(--danger); border:1px solid rgba(255,92,114,0.3);
+  }
+
+  /* ---------- VOICE ANALYSIS ---------- */
+  .ring-wrap{display:flex; align-items:center; gap:16px;}
+  .ring-num{font-family:'Sora',sans-serif; font-size:15px; font-weight:700; fill:var(--text);}
+  .analysis-title{font-size:15px; font-weight:600; margin-bottom:2px;}
+  .analysis-result{font-size:13.5px; font-weight:600;}
+  .proto-label{
+    font-size:11px; color:var(--text-faint); font-weight:600;
+    text-transform:none; letter-spacing:0.2px;
+    margin-top:12px; padding-top:10px; border-top:1px solid var(--border-soft);
+  }
+
+  /* ---------- INTENT ---------- */
+  .intent-row{display:flex; align-items:center; justify-content:space-between; padding:12px 2px; border-bottom:1px solid var(--border-soft);}
+  .intent-row:last-child{border-bottom:none;}
+  .intent-name{font-size:14.5px; font-weight:500;}
+
+  /* ---------- RISK ---------- */
+  .score-row{margin-bottom:14px;}
+  .score-label-row{display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px;}
+  .score-track{height:8px; border-radius:8px; background:var(--surface-2); overflow:hidden;}
+  .score-fill{height:100%; border-radius:8px; width:0%; transition:width .8s cubic-bezier(.2,.8,.2,1);}
+
+  .risk-gauge-wrap{display:flex; flex-direction:column; align-items:center; margin:22px 0 6px;}
+  .risk-verdict{
+    font-family:'Sora',sans-serif; font-size:22px; font-weight:800; letter-spacing:0.5px;
+    color:var(--danger); margin-top:12px;
+  }
+  .risk-reason{text-align:center; color:var(--text-muted); font-size:13.5px; margin-top:6px; max-width:280px;}
+
+  .evidence-list{list-style:none; margin-top:6px;}
+  .evidence-list li{
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:14px; padding:8px 0; color:var(--text);
+  }
+  .evidence-list li::before{
+    content:''; width:6px; height:6px; border-radius:50%; background:var(--danger);
+    margin-top:8px; flex-shrink:0;
+  }
+
+  /* ---------- FAMILY VERIFICATION ---------- */
+  .alert-card{
+    background:linear-gradient(135deg, rgba(255,92,114,0.12), rgba(139,107,255,0.06));
+    border:1px solid rgba(255,92,114,0.35);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .alert-title{font-size:12.5px; font-weight:700; letter-spacing:0.6px; color:var(--danger);}
+  .alert-body{font-size:16px; font-weight:600; margin-top:10px; line-height:1.4;}
+  .verify-btns{display:flex; flex-direction:column; gap:10px; margin-top:20px;}
+  .btn-verify{
+    padding:20px; border-radius:14px; font-size:17px; font-weight:700; text-align:center;
+    border:2px solid var(--border);
+    background:var(--surface);
+    transition:all .15s ease;
+  }
+  .btn-verify.pressed-no{background:var(--danger); border-color:var(--danger); color:#fff;}
+  .btn-verify.pressed-yes{background:var(--success); border-color:var(--success); color:#0a0f0a;}
+
+  /* ---------- WARNING ---------- */
+  .warning-badge{
+    width:64px; height:64px; border-radius:50%;
+    background:var(--danger-soft); border:2px solid var(--danger);
+    display:flex; align-items:center; justify-content:center; color:var(--danger);
+    margin:6px auto 18px;
+  }
+  .warning-title{font-family:'Sora',sans-serif; font-size:26px; font-weight:800; text-align:center; color:var(--danger); letter-spacing:1px;}
+  .warning-line{font-size:19px; font-weight:600; text-align:center; margin-top:18px; line-height:1.45;}
+  .warning-dont{font-size:19px; font-weight:700; text-align:center; margin-top:14px; color:var(--danger);}
+  .warning-status-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:24px 0;}
+  .warning-status-card{text-align:center; background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-sm); padding:14px;}
+  .warning-status-label{font-size:12.5px; color:var(--text-muted);}
+  .warning-status-val{font-family:'Sora',sans-serif; font-weight:800; font-size:17px; margin-top:4px;}
+
+  /* ---------- REPORT ---------- */
+  .report-row{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border-soft); font-size:14px;}
+  .report-row:last-child{border-bottom:none;}
+  .report-row .lbl{color:var(--text-muted);}
+  .report-row .val{font-weight:600; text-align:right;}
+
+  .final-msg{
+    text-align:center; padding:22px 8px 4px;
+  }
+  .final-msg-title{font-family:'Sora',sans-serif; font-size:17px; font-weight:700; line-height:1.4;}
+  .final-msg-sub{font-size:13.5px; color:var(--text-muted); margin-top:10px; font-style:normal;}
+
+  .toast{
+    position:absolute; left:20px; right:20px; bottom:20px;
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:12px; padding:13px 16px; font-size:13.5px;
+    display:flex; align-items:center; gap:10px;
+    opacity:0; transform:translateY(10px); pointer-events:none;
+    transition:all .25s ease; z-index:20;
+  }
+  .toast.show{opacity:1; transform:translateY(0);}
+  .toast .icon{color:var(--success); flex-shrink:0;}
+
+  /* ---------- ARCHITECTURE ---------- */
+  .arch-box{
+    background:var(--surface); border:1px solid var(--border-soft);
+    border-radius:var(--radius-sm); padding:11px 12px; text-align:center;
+    font-size:13px; font-weight:600;
+  }
+  .arch-branch{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .arch-branch .arch-box{font-size:12px;}
+  .arch-connector{width:1px; height:16px; background:var(--border); margin:0 auto;}
+  .arch-connector-h{height:1px; background:var(--border); margin:8px auto; width:80%;}
+
+  /* Family circle */
+  .contact-row{display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--border-soft);}
+  .contact-row:last-child{border-bottom:none;}
+  .contact-avatar{width:44px; height:44px; border-radius:50%; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text-muted); flex-shrink:0;}
+  .contact-name{font-weight:600; font-size:14.5px;}
+  .contact-role{font-size:12.5px; color:var(--text-muted);}
+
+  .net-badge{margin-left:auto; font-size:11px; font-weight:600; padding:4px 9px; border-radius:99px; border:1px solid var(--border); color:var(--text-muted); white-space:nowrap;}
+  .net-badge.on{color:var(--success); border-color:rgba(55,211,153,0.35); background:var(--success-soft);}
+  .net-badge.off{color:var(--warning); border-color:rgba(255,180,84,0.35); background:var(--warning-soft);}
+  .btn.recording{border-color:var(--danger); color:var(--danger);}
+  .audio-chosen{font-size:12.5px; color:var(--text-muted); text-align:center;}
+
+  .form-group{display:flex; flex-direction:column; gap:5px; margin-bottom:11px;}
+  .form-label{font-size:12px; font-weight:600; color:var(--text-muted);}
+  .form-input{
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:9px 12px;
+    color:var(--text); font-family:inherit; font-size:13.5px;
+    outline:none; transition:border-color .15s ease; width:100%; box-sizing:border-box;
+  }
+  .form-input:focus{border-color:var(--violet);}
+  .contact-email{font-size:12px; color:var(--violet); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin-top:2px; word-break:break-all;}
+
+  ::-webkit-scrollbar{width:0; height:0;}
+
+  @media (max-width:400px){
+    body{padding:0;}
+    .device{border-radius:0; min-height:100vh;}
+  }
+</style>
+</head>
+<body>
+<div class="device">
+
+  <div class="topbar">
+    <button class="backbtn hidden" id="backBtn" aria-label="Back">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div>
+      <div class="topbar-title" id="topTitle">FamilyShield AI</div>
+      <div class="topbar-sub" id="topSub">Prototype demo</div>
+    </div>
+    <span class="net-badge" id="netBadge">Checking…</span>
+  </div>
+
+  <!-- ============ SCREEN: HOME ============ -->
+  <section class="screen active" data-screen="home">
+    <div class="home-header">
+      <div class="brand-mark">
+        <svg class="icon" style="width:24px;height:24px;color:#fff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
+      </div>
+      <div class="home-title">FamilyShield AI</div>
+      <div class="home-sub">AI-powered protection against voice-cloning family scams</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num">128</div>
+        <div class="stat-label">Protected Calls</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">1</div>
+        <div class="stat-label">Recent Analysis</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2</div>
+        <div class="stat-label">Family Safety Circle</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">Active</div>
+        <div class="stat-label">Privacy Status</div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <button class="btn btn-primary btn-lg" data-goto="recording">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a9 9 0 0018 0v-2M12 19v3M8 22h8M12 1a3 3 0 00-3 3v7a3 3 0 006 0V4a3 3 0 00-3-3z"/></svg>
+        Analyse Call Recording
+      </button>
+      <button class="btn btn-secondary" data-goto="family">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Family Safety Circle
+      </button>
+    </div>
+
+    <div class="privacy-strip">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
+      <div>
+        <div class="privacy-strip-title">Privacy first</div>
+        <div class="privacy-strip-sub">Temporary audio is deleted after analysis</div>
+      </div>
+    </div>
+
+    <div class="arch-link" data-goto="architecture">View system architecture →</div>
+    <div style="text-align:center; margin-top:8px;">
+      <a href="/details.html" target="_blank" style="font-size:12.5px; color:var(--violet); font-weight:600; text-decoration:none;">
+        📘 Full Technical Documentation (details.html) →
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: FAMILY CIRCLE ============ -->
+  <section class="screen" data-screen="family">
+    <h2 style="font-size:19px; margin-bottom:4px;">Family Safety Circle</h2>
+    <p class="faint" style="margin-bottom:14px;">Trusted family contacts who receive scam alerts & verification calls</p>
+    
+    <div class="card" id="familyContactsList" style="padding:4px 16px;">
+      <!-- Populated dynamically via loadContacts() -->
+      <div class="contact-row">
+        <div class="contact-avatar">K</div>
+        <div class="grow">
+          <div class="contact-name">Karthika</div>
+          <div class="contact-role">Granddaughter</div>
+          <div class="contact-email">karthikav929@gmail.com</div>
+        </div>
+        <span class="pill pill-low">Alert Active</span>
+      </div>
+      <div class="contact-row">
+        <div class="contact-avatar">K</div>
+        <div class="grow">
+          <div class="contact-name">Karthika (College)</div>
+          <div class="contact-role">Granddaughter</div>
+          <div class="contact-email">karthika_23aia46@kgkite.ac.in</div>
+        </div>
+        <span class="pill pill-low">Alert Active</span>
+      </div>
+      <div class="contact-row">
+        <div class="contact-avatar">K</div>
+        <div class="grow">
+          <div class="contact-name">Kenn</div>
+          <div class="contact-role">Family Member</div>
+          <div class="contact-email">kenn62612@gmail.com</div>
+        </div>
+        <span class="pill pill-low">Alert Active</span>
+      </div>
+    </div>
+
+    <!-- Add Contact Form -->
+    <div class="card" style="margin-top:14px;">
+      <div style="font-weight:700; font-size:14px; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+        <svg class="icon" style="width:16px;height:16px;color:var(--violet);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <span>Add Trusted Contact</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-input" id="newContactName" placeholder="e.g. Ramesh / Uncle">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Relationship to Elder</label>
+        <input type="text" class="form-input" id="newContactRelation" placeholder="e.g. Son / Daughter / Grandchild">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address (for Incident PDF Reports)</label>
+        <input type="email" class="form-input" id="newContactEmail" placeholder="e.g. family.member@gmail.com">
+      </div>
+      <button type="button" class="btn btn-primary" id="addContactBtn" style="padding:12px; font-size:14px; margin-top:4px;">
+        + Add to Safety Circle
+      </button>
+    </div>
+
+    <!-- Live Email Dispatch Settings -->
+    <div class="card" style="margin-top:14px; border-color:rgba(76,141,255,0.3); background:rgba(76,141,255,0.04);">
+      <div style="font-weight:700; font-size:13.5px; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between;">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <svg class="icon" style="width:16px;height:16px;color:var(--blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Live Email Dispatch (Gmail SMTP)
+        </span>
+        <span class="pill pill-medium" id="smtpStatusPill" style="font-size:10.5px;">Simulation Mode</span>
+      </div>
+      <p class="faint" style="font-size:12px; margin-bottom:10px; line-height:1.4;">
+        To deliver real emails directly into your Gmail inboxes, enter your sender Gmail &amp; 16-character Google App Password (<a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:var(--blue); font-weight:600;">create here</a>).
+      </p>
+      <div class="form-group">
+        <label class="form-label">Sender Gmail</label>
+        <input type="email" class="form-input" id="smtpUser" placeholder="e.g. your_account@gmail.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Google 16-Letter App Password</label>
+        <input type="password" class="form-input" id="smtpPassword" placeholder="e.g. abcd efgh ijkl mnop">
+      </div>
+      <button type="button" class="btn btn-secondary" id="saveSmtpBtn" style="padding:10px; font-size:13px; width:100%;">
+        Save Live Email Sender
+      </button>
+    </div>
+
+    <p class="faint" style="margin-top:14px; line-height:1.45;">When an audio call is flagged as malicious, FamilyShield immediately emails the incident PDF report with full transcript to all contacts in this safety circle.</p>
+    <div class="grow"></div>
+    <button class="btn btn-secondary" data-goto="home" style="margin-top:16px;">Back to Home</button>
+  </section>
+
+  <!-- ============ SCREEN: ARCHITECTURE ============ -->
+  <section class="screen" data-screen="architecture">
+    <h2 style="font-size:19px; margin-bottom:4px;">Prototype Architecture</h2>
+    <p class="faint" style="margin-bottom:16px;">How a call recording moves through the system</p>
+    <div class="stack" style="gap:0;">
+      <div class="arch-box">Call Recording</div>
+      <div class="arch-connector"></div>
+      <div class="arch-box">Audio Preprocessing</div>
+      <div class="arch-connector"></div>
+      <div class="arch-branch">
+        <div class="stack" style="gap:0;">
+          <div class="arch-box">Speech-to-Text</div>
+          <div class="arch-connector"></div>
+          <div class="arch-box">Tamil / Tanglish / English</div>
+        </div>
+        <div class="stack" style="gap:0;">
+          <div class="arch-box">Voice Analysis</div>
+          <div class="arch-connector"></div>
+          <div class="arch-box">Deepfake + Speaker check</div>
+        </div>
+      </div>
+      <div class="arch-connector"></div>
+      <div class="arch-box">Scam Intent Detection</div>
+      <div class="arch-connector"></div>
+      <div class="arch-box" style="background:var(--surface-2); border-color:var(--violet);">Risk Engine</div>
+      <div class="arch-connector"></div>
+      <div class="arch-box">Family Verification</div>
+      <div class="arch-connector"></div>
+      <div class="arch-box" style="border-color:var(--danger); color:var(--danger);">Elderly Warning</div>
+    </div>
+    <p class="faint" style="margin-top:18px;">This prototype runs on sample, pre-recorded audio. It does not intercept or record live phone calls.</p>
+    <div class="grow"></div>
+    <button class="btn btn-secondary" data-goto="home" style="margin-top:16px;">Back to Home</button>
+  </section>
+
+  <!-- ============ SCREEN: CALL RECORDING ============ -->
+  <section class="screen" data-screen="recording">
+    <h2 style="font-size:19px; margin-bottom:14px;">New Call Recording</h2>
+
+    <div class="card">
+      <div class="caller-card">
+        <div class="caller-avatar">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <div class="caller-name">Unknown Number</div>
+          <div class="caller-meta">Incoming · Not in contacts</div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-block">
+          <div class="info-label">Duration</div>
+          <div class="info-value">02:18</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Date</div>
+          <div class="info-value">Today</div>
+        </div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Status</div>
+        <div class="info-value" style="color:var(--warning);">Ready for analysis</div>
+      </div>
+
+      <div class="waveform" id="waveform"></div>
+      <div class="progress-track"><div class="progress-fill" id="playProgress"></div></div>
+      <div class="time-row"><span id="playTime">00:00</span><span>02:18</span></div>
+    </div>
+
+    <div class="stack" style="margin-top:18px;">
+      <div class="row" style="gap:10px;">
+        <button type="button" class="btn btn-secondary" id="uploadBtn" style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px;">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload audio
+        </button>
+        <button type="button" class="btn btn-secondary" id="recBtn" style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px;">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          Record
+        </button>
+      </div>
+      <input type="file" id="audioFile" accept=".wav,.mp3,.m4a,.ogg,.webm,.flac,.mp4,.aac,.wma,audio/*" style="position:fixed; top:-2000px; left:-2000px; opacity:0; pointer-events:none;">
+      <div class="audio-chosen" id="audioChosen" style="padding:9px 14px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); font-size:13px; text-align:center; transition:all 0.25s ease;">Using built-in sample call</div>
+      <button class="btn btn-secondary" id="playBtn">
+        <svg class="icon" id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span id="playLabel">Play Recording</span>
+      </button>
+      <button class="btn btn-primary btn-lg" data-goto="analysis" id="analyseBtn">Analyse Call</button>
+    </div>
+    <p class="faint" style="text-align:center; margin-top:14px;">Analysis is performed only after user consent.</p>
+  </section>
+
+  <!-- ============ SCREEN: AI ANALYSIS ============ -->
+  <section class="screen" data-screen="analysis">
+    <h2 style="font-size:19px; margin-bottom:2px;">Analysing Call</h2>
+    <p class="faint" style="margin-bottom:10px;">This will take a few seconds</p>
+
+    <div class="stage-list" id="stageList">
+      <div class="stage-item" data-stage="0"><div class="stage-icon"></div><div class="stage-name">Audio preprocessing</div><div class="stage-status">Pending</div></div>
+      <div class="stage-item" data-stage="1"><div class="stage-icon"></div><div class="stage-name">Speech-to-text</div><div class="stage-status">Pending</div></div>
+      <div class="stage-item" data-stage="2"><div class="stage-icon"></div><div class="stage-name">Language detection</div><div class="stage-status">Pending</div></div>
+      <div class="stage-item" data-stage="3"><div class="stage-icon"></div><div class="stage-name">Scam intent analysis</div><div class="stage-status">Pending</div></div>
+      <div class="stage-item" data-stage="4"><div class="stage-icon"></div><div class="stage-name">AI voice analysis</div><div class="stage-status">Pending</div></div>
+      <div class="stage-item" data-stage="5"><div class="stage-icon"></div><div class="stage-name">Speaker verification</div><div class="stage-status">Pending</div></div>
+      <div class="stage-item" data-stage="6"><div class="stage-icon"></div><div class="stage-name">Risk calculation</div><div class="stage-status">Pending</div></div>
+    </div>
+
+    <div>
+      <p class="faint" style="margin-top:6px;">Detected languages</p>
+      <div class="lang-chips" id="langChips">
+        <div class="chip" data-chip="tamil">Tamil</div>
+        <div class="chip" data-chip="tanglish">Tanglish</div>
+        <div class="chip" data-chip="english">English</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: TRANSCRIPT ============ -->
+  <section class="screen" data-screen="transcript">
+    <h2 style="font-size:19px; margin-bottom:14px;">Call Transcript</h2>
+
+    <div class="translate-toggle" id="translateToggle">
+      <div>
+        <div style="font-size:14px; font-weight:600;">Show English meaning</div>
+        <div class="faint">Original Tamil / Tanglish stays visible</div>
+      </div>
+      <div class="switch" id="translateSwitch"></div>
+    </div>
+
+    <div id="bubbles">
+      <div class="bubble-row">
+        <div class="bubble">
+          <div class="bubble-tag">Unknown Caller</div>
+          <div class="bubble-text">"Paati, naan Karthika pesuren."</div>
+          <div class="bubble-meaning">Grandma, I am Karthika speaking.</div>
+        </div>
+      </div>
+      <div class="bubble-row">
+        <div class="bubble">
+          <div class="bubble-tag">Unknown Caller</div>
+          <div class="bubble-text">"Enakku accident aayiduchu."</div>
+          <div class="bubble-meaning">I had an accident.</div>
+        </div>
+      </div>
+      <div class="bubble-row">
+        <div class="bubble">
+          <div class="bubble-tag">Unknown Caller</div>
+          <div class="bubble-text">"Hospital-la irukken."</div>
+          <div class="bubble-meaning">I am in the hospital.</div>
+        </div>
+      </div>
+      <div class="bubble-row">
+        <div class="bubble">
+          <div class="bubble-tag">Unknown Caller</div>
+          <div class="bubble-text">"Seekiram ₹20,000 anuppu."</div>
+          <div class="bubble-meaning">Send ₹20,000 quickly.</div>
+        </div>
+      </div>
+      <div class="bubble-row">
+        <div class="bubble">
+          <div class="bubble-tag">Unknown Caller</div>
+          <div class="bubble-text">"Yaarukkum solladhe."</div>
+          <div class="bubble-meaning">Don't tell anyone.</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="faint" style="margin-top:4px;">Language: Tamil + Tanglish</p>
+    <p class="faint" style="margin-bottom:4px;">Detected indicators</p>
+    <div class="indicator-chips">
+      <div class="indicator-chip">Family impersonation</div>
+      <div class="indicator-chip">Emergency claim</div>
+      <div class="indicator-chip">Money request</div>
+      <div class="indicator-chip">Urgency</div>
+      <div class="indicator-chip">Secrecy</div>
+    </div>
+
+    <div class="grow"></div>
+    <button class="btn btn-primary btn-lg" data-goto="voice" style="margin-top:20px;">Continue</button>
+  </section>
+
+  <!-- ============ SCREEN: VOICE ANALYSIS ============ -->
+  <section class="screen" data-screen="voice">
+    <h2 style="font-size:19px; margin-bottom:14px;">Voice Authenticity Analysis</h2>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="ring-wrap">
+        <svg width="76" height="76" viewBox="0 0 76 76">
+          <circle cx="38" cy="38" r="32" fill="none" stroke="var(--surface-2)" stroke-width="8"/>
+          <circle cx="38" cy="38" r="32" fill="none" stroke="var(--danger)" stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="201" stroke-dashoffset="26" transform="rotate(-90 38 38)"/>
+          <text x="38" y="43" text-anchor="middle" class="ring-num">87%</text>
+        </svg>
+        <div>
+          <div class="analysis-title">AI Voice Detection</div>
+          <div class="analysis-result" style="color:var(--danger);">Possibly AI-generated</div>
+          <div class="faint" style="margin-top:4px;">Probability of synthetic speech</div>
+        </div>
+      </div>
+      <div class="proto-label">Prototype model output</div>
+    </div>
+
+    <div class="card">
+      <div class="ring-wrap">
+        <svg width="76" height="76" viewBox="0 0 76 76">
+          <circle cx="38" cy="38" r="32" fill="none" stroke="var(--surface-2)" stroke-width="8"/>
+          <circle cx="38" cy="38" r="32" fill="none" stroke="var(--warning)" stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="201" stroke-dashoffset="118" transform="rotate(-90 38 38)"/>
+          <text x="38" y="43" text-anchor="middle" class="ring-num">41%</text>
+        </svg>
+        <div>
+          <div class="analysis-title">Speaker Verification</div>
+          <div class="analysis-result" style="color:var(--warning);">Speaker mismatch detected</div>
+          <div class="faint" style="margin-top:4px;">Claimed speaker: "Karthika"</div>
+        </div>
+      </div>
+      <p class="faint" style="margin-top:12px; line-height:1.5;">The incoming voice does not sufficiently match the registered family voice profile.</p>
+      <div class="proto-label">Prototype model output</div>
+    </div>
+
+    <div class="grow"></div>
+    <button class="btn btn-primary btn-lg" data-goto="intent" style="margin-top:20px;">Continue</button>
+  </section>
+
+  <!-- ============ SCREEN: SCAM INTENT ============ -->
+  <section class="screen" data-screen="intent">
+    <h2 style="font-size:19px; margin-bottom:14px;">Scam Intent Analysis</h2>
+
+    <div class="card">
+      <div class="intent-row"><div class="intent-name">Family Impersonation</div><span class="pill pill-high">HIGH</span></div>
+      <div class="intent-row"><div class="intent-name">Emergency Claim</div><span class="pill pill-high">HIGH</span></div>
+      <div class="intent-row"><div class="intent-name">Money Request</div><span class="pill pill-high">HIGH</span></div>
+      <div class="intent-row"><div class="intent-name">Urgency</div><span class="pill pill-high">HIGH</span></div>
+      <div class="intent-row"><div class="intent-name">Secrecy</div><span class="pill pill-medium">MEDIUM</span></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="row between">
+        <div>
+          <div class="analysis-title">Scam Intent Confidence</div>
+          <div class="faint" style="margin-top:4px; max-width:220px;">Multiple conversational indicators match a family-impersonation financial scam pattern.</div>
+        </div>
+        <svg width="64" height="64" viewBox="0 0 64 64" style="flex-shrink:0;">
+          <circle cx="32" cy="32" r="27" fill="none" stroke="var(--surface-2)" stroke-width="7"/>
+          <circle cx="32" cy="32" r="27" fill="none" stroke="var(--danger)" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="170" stroke-dashoffset="10" transform="rotate(-90 32 32)"/>
+          <text x="32" y="37" text-anchor="middle" class="ring-num" style="font-size:13px;">94%</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grow"></div>
+    <button class="btn btn-primary btn-lg" data-goto="risk" style="margin-top:20px;">Continue</button>
+  </section>
+
+  <!-- ============ SCREEN: RISK ENGINE ============ -->
+  <section class="screen" data-screen="risk">
+    <h2 style="font-size:19px; margin-bottom:16px;">FamilyShield Risk Assessment</h2>
+
+    <div class="score-row">
+      <div class="score-label-row"><span class="muted">Voice Deepfake Score</span><span style="font-weight:700;">87%</span></div>
+      <div class="score-track"><div class="score-fill" data-target="87" style="background:var(--danger);"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-label-row"><span class="muted">Speaker Verification Risk</span><span style="font-weight:700;">91%</span></div>
+      <div class="score-track"><div class="score-fill" data-target="91" style="background:var(--danger);"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-label-row"><span class="muted">Scam Intent Score</span><span style="font-weight:700;">94%</span></div>
+      <div class="score-track"><div class="score-fill" data-target="94" style="background:var(--danger);"></div></div>
+    </div>
+
+    <div class="risk-gauge-wrap">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="58" fill="none" stroke="var(--surface-2)" stroke-width="12"/>
+        <circle cx="70" cy="70" r="58" fill="none" stroke="var(--danger)" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="364" stroke-dashoffset="25" transform="rotate(-90 70 70)"/>
+        <text x="70" y="66" text-anchor="middle" style="font-family:'Sora',sans-serif; font-size:28px; font-weight:800; fill:var(--text);">93%</text>
+        <text x="70" y="86" text-anchor="middle" style="font-size:11px; fill:var(--text-muted);">Overall Risk</text>
+      </svg>
+      <div class="risk-verdict">HIGH RISK</div>
+      <div class="risk-reason">Possible AI-generated family impersonation combined with an urgent financial request.</div>
+    </div>
+
+    <p class="faint" style="margin-top:6px; margin-bottom:4px;">Detected evidence</p>
+    <ul class="evidence-list">
+      <li>Claimed family identity</li>
+      <li>Emergency situation</li>
+      <li>₹20,000 money request</li>
+      <li>Urgent action</li>
+      <li>Secrecy request</li>
+      <li>Speaker mismatch</li>
+      <li>Possible synthetic voice</li>
+    </ul>
+
+    <div class="grow"></div>
+    <button class="btn btn-danger btn-lg" id="notifyBtn" style="margin-top:20px;">Notify Trusted Family</button>
+  </section>
+
+  <!-- ============ SCREEN: FAMILY VERIFICATION ============ -->
+  <section class="screen" data-screen="familyverify">
+    <h2 style="font-size:19px; margin-bottom:14px;">Family Verification</h2>
+
+    <div class="alert-card">
+      <div class="alert-title">FAMILYSHIELD ALERT</div>
+      <div class="alert-body">Someone is speaking to Grandma and claiming to be Karthika.</div>
+      <div class="row" style="margin-top:14px; gap:8px;">
+        <span class="pill pill-high">HIGH — 93%</span>
+      </div>
+      <div class="divider"></div>
+      <p class="faint" style="margin-bottom:6px;">Detected</p>
+      <ul class="evidence-list" style="margin-top:0;">
+        <li>Possible AI-generated voice</li>
+        <li>Family impersonation</li>
+        <li>Money request</li>
+        <li>Emergency claim</li>
+      </ul>
+    </div>
+
+    <!-- Alert Email Dispatch Card -->
+    <div class="card" id="emailDispatchCard" style="margin-top:14px; border-color:rgba(139,107,255,0.4); background:rgba(139,107,255,0.06); padding:14px 16px;">
+      <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px; color:var(--text);">
+        <svg class="icon" style="color:var(--violet); width:18px; height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>Alert Email Dispatched to Family Circle</span>
+      </div>
+      <div style="font-size:12.5px; color:var(--text-muted); margin-top:8px; line-height:1.45;" id="dispatchMeta">
+        <div>Subject: <strong style="color:var(--text); font-size:12px;">[URGENT ALERT] FamilyShield AI Detected Potential Scam Call for Paati / Grandma</strong></div>
+        <div style="margin-top:4px;">Recipients: <span id="dispatchRecipients" style="color:var(--violet); font-family:monospace; font-size:11.5px; word-break:break-all;">kenn62612@gmail.com, karthikav929@gmail.com, karthika_23aia46@kgkite.ac.in</span></div>
+      </div>
+      <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <span class="pill pill-high" id="mailStatusBadge" style="font-size:11px;">PDF Attached & Emailed</span>
+        <a id="downloadPdfLink" href="/api/report/pdf/demo" target="_blank" class="btn btn-secondary" style="text-decoration:none; padding:8px 12px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; width:auto;">
+          <svg class="icon" style="width:15px;height:15px;color:var(--danger);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          View PDF Report
+        </a>
+      </div>
+    </div>
+
+    <p style="text-align:center; font-weight:600; font-size:16.5px; margin:20px 0 4px;">Are you actually calling Grandma?</p>
+
+    <div class="verify-btns">
+      <button class="btn-verify" id="btnYes">YES — I AM CALLING</button>
+      <button class="btn-verify" id="btnNo">NO — THIS IS NOT ME</button>
+    </div>
+
+    <div id="verifyResult" style="display:none; margin-top:18px;">
+      <div class="card" id="verifyResultCard"></div>
+      <button class="btn btn-primary btn-lg" id="verifyContinueBtn" style="margin-top:16px;"></button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: ELDERLY WARNING ============ -->
+  <section class="screen" data-screen="warning">
+    <div class="warning-badge">
+      <svg class="icon" style="width:30px;height:30px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+    </div>
+    <div class="warning-title">WARNING</div>
+    <p class="warning-line">Your family member says they are NOT calling you.</p>
+    <p class="warning-dont">Do NOT send money.</p>
+    <p class="warning-dont">Do NOT share OTP or PIN.</p>
+    <p class="warning-dont">Please end this call.</p>
+
+    <div class="warning-status-grid">
+      <div class="warning-status-card">
+        <div class="warning-status-label">Risk</div>
+        <div class="warning-status-val" style="color:var(--danger);">HIGH</div>
+      </div>
+      <div class="warning-status-card">
+        <div class="warning-status-label">Family verification</div>
+        <div class="warning-status-val" style="color:var(--danger); font-size:14px;">NOT VERIFIED</div>
+      </div>
+    </div>
+
+    <div class="grow"></div>
+    <div class="stack">
+      <button class="btn btn-danger btn-lg" id="endCallBtn">End Call</button>
+      <button class="btn btn-secondary btn-lg" id="contactFamilyBtn">Contact Family</button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: EVIDENCE REPORT ============ -->
+  <section class="screen" data-screen="report">
+    <h2 style="font-size:19px; margin-bottom:14px;">FamilyShield Evidence Report</h2>
+
+    <div class="card">
+      <div class="report-row"><span class="lbl">Call</span><span class="val">Unknown Number</span></div>
+      <div class="report-row"><span class="lbl">Duration</span><span class="val">02:18</span></div>
+      <div class="report-row"><span class="lbl">Language</span><span class="val">Tamil + Tanglish</span></div>
+      <div class="report-row"><span class="lbl">Risk</span><span class="val" style="color:var(--danger);">HIGH — 93%</span></div>
+      <div class="report-row"><span class="lbl">AI Voice</span><span class="val">87% suspicious</span></div>
+      <div class="report-row"><span class="lbl">Speaker Match</span><span class="val">41%</span></div>
+      <div class="report-row"><span class="lbl">Scam Intent</span><span class="val">94%</span></div>
+      <div class="report-row"><span class="lbl">Family Verification</span><span class="val" style="color:var(--danger);">NOT THE FAMILY MEMBER</span></div>
+    </div>
+
+    <p class="faint" style="margin-top:14px; margin-bottom:4px;">Detected patterns</p>
+    <div class="indicator-chips">
+      <div class="indicator-chip">Family impersonation</div>
+      <div class="indicator-chip">Emergency claim</div>
+      <div class="indicator-chip">Money request</div>
+      <div class="indicator-chip">Urgency</div>
+      <div class="indicator-chip">Secrecy</div>
+    </div>
+
+    <div class="card" style="margin-top:16px; border-color:rgba(55,211,153,0.3); background:var(--success-soft);">
+      <div style="font-weight:700; color:var(--success); font-size:14px;">Final Recommendation</div>
+      <div style="margin-top:6px; font-size:14.5px;">Do not send money or share sensitive information.</div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div style="font-weight:700; font-size:13.5px;">Privacy protection</div>
+      <p class="faint" style="margin-top:6px; line-height:1.5;">Temporary call audio is deleted after analysis unless the user explicitly chooses to save it.</p>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <a id="reportPdfLink" href="/api/report/pdf/demo" target="_blank" class="btn btn-secondary" style="flex:1; text-decoration:none; padding:14px; font-size:13.5px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+        <svg class="icon" style="width:16px;height:16px;color:var(--danger);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        PDF Report
+      </a>
+      <button class="btn btn-ghost" id="deleteBtn" style="flex:1; padding:14px; font-size:13.5px; margin-top:0;">Delete Analysis</button>
+    </div>
+
+    <div id="finalMsg" class="final-msg" style="display:none;">
+      <div class="final-msg-title">FamilyShield detected a potential AI voice-cloning family scam before the user acted on the financial request.</div>
+      <div class="final-msg-sub">Analyse the voice. Understand the conversation. Verify with family. Protect the elderly.</div>
+      <button class="btn btn-secondary" data-goto="home" style="margin-top:20px;">Return to Home</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  const screens = Array.from(document.querySelectorAll('.screen'));
+  const backBtn = document.getElementById('backBtn');
+  const topTitle = document.getElementById('topTitle');
+  const topSub = document.getElementById('topSub');
+  let history = ['home'];
+  let timers = [];
+
+  const titles = {
+    home: ['FamilyShield AI', 'Prototype demo'],
+    family: ['Family Safety Circle', 'Trusted contacts'],
+    architecture: ['System Architecture', 'How the prototype works'],
+    recording: ['Call Recording', 'Step 1 of 8'],
+    analysis: ['AI Analysis', 'Step 2 of 8'],
+    transcript: ['Transcript', 'Step 3 of 8'],
+    voice: ['Voice Analysis', 'Step 4 of 8'],
+    intent: ['Scam Intent', 'Step 5 of 8'],
+    risk: ['Risk Engine', 'Step 6 of 8'],
+    familyverify: ['Family Verification', 'Step 7 of 8'],
+    warning: ['Safety Warning', 'Step 8 of 8'],
+    report: ['Evidence Report', 'Final summary'],
+  };
+
+  function clearTimers(){ timers.forEach(t => clearTimeout(t)); timers = []; }
+
+  function show(id, push){
+    clearTimers();
+    screens.forEach(s => s.classList.toggle('active', s.dataset.screen === id));
+    const t = titles[id] || ['FamilyShield AI',''];
+    topTitle.textContent = t[0];
+    topSub.textContent = t[1];
+    backBtn.classList.toggle('hidden', id === 'home');
+    if(push !== false){ history.push(id); }
+    if(id === 'analysis') runAnalysis();
+    if(id === 'familyverify') runFamilyVerify();
+    if(id === 'family') loadContacts();
+    const active = document.querySelector('.screen.active');
+    if(active) active.scrollTop = 0;
+  }
+
+  document.body.addEventListener('click', function(e){
+    const el = e.target.closest('[data-goto]');
+    if(el){ show(el.dataset.goto); }
+  });
+
+  backBtn.addEventListener('click', function(){
+    if(history.length > 1){
+      history.pop();
+      show(history[history.length-1], false);
+    }
+  });
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg><span>'+msg+'</span>';
+    el.classList.add('show');
+    const t = setTimeout(()=> el.classList.remove('show'), 2600);
+    timers.push(t);
+  }
+
+  // ---------- Waveform ----------
+  const waveEl = document.getElementById('waveform');
+  const bars = [];
+  for(let i=0;i<38;i++){
+    const b = document.createElement('div');
+    b.className = 'wave-bar';
+    const h = 10 + Math.round(Math.random()*44);
+    b.style.height = h+'px';
+    b.style.animationDelay = (Math.random()*0.6)+'s';
+    waveEl.appendChild(b);
+    bars.push(b);
+  }
+
+  let playing = false;
+  let activeAudio = null;
+  let totalSeconds = 138; // 02:18
+  let elapsed = 0;
+  const playBtn = document.getElementById('playBtn');
+  const playLabel = document.getElementById('playLabel');
+  const playIcon = document.getElementById('playIcon');
+  const progressFill = document.getElementById('playProgress');
+  const playTime = document.getElementById('playTime');
+
+  function fmt(s){
+    const m = Math.floor(s/60), sec = Math.floor(s%60);
+    return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+  }
+
+  function updateDurationDisplay(s){
+    totalSeconds = Math.max(1, Math.round(s));
+    const infoVal = document.querySelectorAll('[data-screen="recording"] .info-value')[0];
+    if(infoVal) infoVal.textContent = fmt(totalSeconds);
+    const durSpan = document.querySelector('[data-screen="recording"] .time-row span:last-child');
+    if(durSpan) durSpan.textContent = fmt(totalSeconds);
+  }
+
+  function stopAudioPlayback(){
+    if(activeAudio){
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+    }
+    if(window.speechSynthesis) window.speechSynthesis.cancel();
+    playing = false;
+    waveEl.classList.remove('playing');
+    playLabel.textContent = 'Play Recording';
+    playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    progressFill.style.width = '0%';
+    playTime.textContent = '00:00';
+  }
+
+  playBtn.addEventListener('click', function(){
+    if(!activeAudio){
+      // Demo speech playback if no recording was uploaded
+      if(window.speechSynthesis){
+        if(playing){
+          stopAudioPlayback();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Paati, naan Karthika pesuren. Enakku accident aayiduchu. Hospital-la irukken. Seekiram twenty thousand rupees anuppu. Yaarukkum solladhe.");
+        utter.rate = 0.95;
+        playing = true;
+        waveEl.classList.add('playing');
+        playLabel.textContent = 'Pause Recording';
+        playIcon.innerHTML = '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
+        updateDurationDisplay(8);
+
+        let simSec = 0;
+        const dur = 8;
+        const intv = setInterval(() => {
+          if(!playing){ clearInterval(intv); return; }
+          simSec += 0.25;
+          progressFill.style.width = Math.min(100, (simSec / dur * 100)) + '%';
+          playTime.textContent = fmt(simSec);
+          if(simSec >= dur){
+            clearInterval(intv);
+            stopAudioPlayback();
+          }
+        }, 250);
+
+        utter.onend = () => {
+          clearInterval(intv);
+          stopAudioPlayback();
+        };
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+    }
+
+    if(!activeAudio) return;
+
+    if(activeAudio.paused){
+      if(window.speechSynthesis) window.speechSynthesis.cancel();
+      activeAudio.play().then(() => {
+        playing = true;
+        waveEl.classList.add('playing');
+        playLabel.textContent = 'Pause Recording';
+        playIcon.innerHTML = '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
+      }).catch(err => {
+        console.error('Audio play error:', err);
+        toast('Cannot play audio: ' + (err.message || err));
+      });
+    } else {
+      activeAudio.pause();
+      playing = false;
+      waveEl.classList.remove('playing');
+      playLabel.textContent = 'Play Recording';
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    }
+  });
+
+  // ---------- Analysis stages ----------
+  function runAnalysis(){
+    const items = document.querySelectorAll('#stageList .stage-item');
+    items.forEach(function(item){
+      const icon = item.querySelector('.stage-icon');
+      const status = item.querySelector('.stage-status');
+      icon.className = 'stage-icon';
+      icon.innerHTML = '';
+      status.className = 'stage-status';
+      status.textContent = 'Pending';
+    });
+    document.querySelectorAll('#langChips .chip').forEach(c => c.classList.remove('show'));
+
+    let delay = 350;
+    items.forEach(function(item, idx){
+      const t1 = setTimeout(function(){
+        const icon = item.querySelector('.stage-icon');
+        const status = item.querySelector('.stage-status');
+        icon.classList.add('processing');
+        status.textContent = 'Processing';
+      }, delay);
+      timers.push(t1);
+
+      delay += 550;
+      const t2 = setTimeout(function(){
+        const icon = item.querySelector('.stage-icon');
+        const status = item.querySelector('.stage-status');
+        icon.classList.remove('processing');
+        icon.classList.add('done');
+        icon.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        status.textContent = 'Completed';
+        status.classList.add('done');
+        if(idx === 2){
+          document.querySelector('[data-chip="tamil"]').classList.add('show');
+          const tt = setTimeout(()=> document.querySelector('[data-chip="tanglish"]').classList.add('show'), 200);
+          const te = setTimeout(()=> document.querySelector('[data-chip="english"]').classList.add('show'), 400);
+          timers.push(tt, te);
+        }
+      }, delay);
+      timers.push(t2);
+      delay += 250;
+    });
+
+    const tFinal = setTimeout(function(){ show('transcript'); }, delay + 500);
+    timers.push(tFinal);
+  }
+
+  // ---------- Translate toggle ----------
+  const translateToggle = document.getElementById('translateToggle');
+  translateToggle.addEventListener('click', function(){
+    const sw = document.getElementById('translateSwitch');
+    const on = sw.classList.toggle('on');
+    document.querySelectorAll('.bubble-meaning').forEach(function(m){
+      m.classList.toggle('show', on);
+    });
+  });
+
+  // ---------- Risk score bars ----------
+  const riskScreen = document.querySelector('[data-screen="risk"]');
+  const observer = new MutationObserver(function(){
+    if(riskScreen.classList.contains('active')){
+      document.querySelectorAll('.score-fill').forEach(function(el){
+        el.style.width = '0%';
+        requestAnimationFrame(function(){
+          setTimeout(()=>{ el.style.width = el.dataset.target + '%'; }, 80);
+        });
+      });
+    }
+  });
+  observer.observe(riskScreen, {attributes:true, attributeFilter:['class']});
+
+  document.getElementById('notifyBtn').addEventListener('click', function(){
+    toast('Sending alert to Family Safety Circle…');
+    const t = setTimeout(()=> show('familyverify'), 900);
+    timers.push(t);
+  });
+
+  // ---------- Family verification ----------
+  function resetVerify(){
+    document.getElementById('btnYes').className = 'btn-verify';
+    document.getElementById('btnNo').className = 'btn-verify';
+    document.getElementById('verifyResult').style.display = 'none';
+  }
+
+  function settleVerify(answer){
+    const resultBox = document.getElementById('verifyResult');
+    const card = document.getElementById('verifyResultCard');
+    const cont = document.getElementById('verifyContinueBtn');
+    if(answer === 'no'){
+      document.getElementById('btnNo').classList.add('pressed-no');
+      card.innerHTML = '<div style="font-weight:700; color:var(--danger); font-size:14.5px;">Family member confirmed that they are NOT calling.</div><p class="faint" style="margin-top:6px;">This call is very likely a scam. FamilyShield will now warn the user.</p>';
+      cont.textContent = 'Continue to Warning';
+      cont.onclick = function(){ show('warning'); };
+    } else {
+      document.getElementById('btnYes').classList.add('pressed-yes');
+      card.innerHTML = '<div style="font-weight:700; color:var(--success); font-size:14.5px;">Family member confirmed the call is genuine.</div><p class="faint" style="margin-top:6px;">In this demo scenario, however, the caller is not actually Karthika — try "NO" to see the full protection flow.</p>';
+      cont.textContent = 'Return to Home';
+      cont.onclick = function(){ show('home'); };
+    }
+    resultBox.style.display = 'block';
+  }
+
+  document.getElementById('btnNo').addEventListener('click', function(){ settleVerify('no'); });
+  document.getElementById('btnYes').addEventListener('click', function(){ settleVerify('yes'); });
+
+  let autoSettled = false;
+  function runFamilyVerify(){
+    autoSettled = false;
+    resetVerify();
+    const t = setTimeout(function(){
+      if(!autoSettled && document.getElementById('verifyResult').style.display === 'none'){
+        settleVerify('no');
+      }
+    }, 1800);
+    timers.push(t);
+  }
+  document.getElementById('btnNo').addEventListener('click', ()=> autoSettled = true);
+  document.getElementById('btnYes').addEventListener('click', ()=> autoSettled = true);
+
+  // ---------- Warning screen ----------
+  document.getElementById('endCallBtn').addEventListener('click', function(){
+    toast('Call ended safely.');
+    const t = setTimeout(()=> show('report'), 900);
+    timers.push(t);
+  });
+  document.getElementById('contactFamilyBtn').addEventListener('click', function(){
+    toast('Calling Ravi (Son)…');
+    const t = setTimeout(()=> show('report'), 1400);
+    timers.push(t);
+  });
+
+  // ---------- Report screen ----------
+  document.getElementById('deleteBtn').addEventListener('click', function(){
+    this.textContent = 'Analysis deleted · Audio removed';
+    this.disabled = true;
+    this.style.opacity = '0.6';
+    document.getElementById('finalMsg').style.display = 'block';
+  });
+
+  // =====================================================================
+  //  Backend integration (Stage 2)
+  //  Works with the FastAPI backend; falls back to local demo data if offline.
+  // =====================================================================
+  const API = location.protocol.startsWith('http') ? '' : 'http://localhost:8000';
+  const state = { online:false, audioBlob:null, audioName:null, result:null, verifyReq:null, verdictAnswer:null };
+
+  const DEMO_RESULT = {
+    analysis_id:'demo', transcript:[
+      {ta:'Paati, naan Karthika pesuren.', en:'Grandma, I am Karthika speaking.'},
+      {ta:'Enakku accident aayiduchu.', en:'I had an accident.'},
+      {ta:'Hospital-la irukken.', en:'I am in the hospital.'},
+      {ta:'Seekiram ₹20,000 anuppu.', en:'Send ₹20,000 quickly.'},
+      {ta:'Yaarukkum solladhe.', en:"Don't tell anyone."}],
+    language:'Tamil + Tanglish',
+    indicators:['Family impersonation','Emergency claim','Money request','Urgency','Secrecy'],
+    scores:{voice_deepfake:87, speaker_mismatch:91, scam_intent:94}, overall_risk:93, verdict:'HIGH RISK',
+    reason:'Possible AI-generated family impersonation combined with an urgent financial request.',
+    intent_breakdown:[{name:'Family Impersonation',level:'HIGH'},{name:'Emergency Claim',level:'HIGH'},{name:'Money Request',level:'HIGH'},{name:'Urgency',level:'HIGH'},{name:'Secrecy',level:'MEDIUM'}],
+    evidence:['Claimed family identity','Emergency situation','₹20,000 money request','Urgent action','Secrecy request','Speaker mismatch','Possible synthetic voice'],
+    simulated:true
+  };
+
+  async function api(path, opts){
+    const r = await fetch(API + path, opts);
+    if(!r.ok){ throw new Error(path + ' → ' + r.status); }
+    return r.json();
+  }
+
+  const netBadge = document.getElementById('netBadge');
+  async function checkBackend(){
+    try{
+      await api('/api/health');
+      state.online = true; netBadge.textContent = 'Backend connected'; netBadge.className = 'net-badge on';
+    }catch(e){
+      state.online = false; netBadge.textContent = 'Demo mode'; netBadge.className = 'net-badge off';
+    }
+  }
+  checkBackend();
+
+  // ---------- Audio input: upload + browser recording ----------
+  const audioFile = document.getElementById('audioFile');
+  const audioChosen = document.getElementById('audioChosen');
+  function formatSize(bytes){
+    if(!bytes) return '';
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function setAudio(blob, name, explicitDuration){
+    state.audioBlob = blob; state.audioName = name;
+    
+    // Clear and prominent visual feedback
+    const sizeStr = blob.size ? formatSize(blob.size) : '';
+    audioChosen.innerHTML = '<span style="color:var(--success); font-weight:700;">✓ Loaded:</span> <strong>' + esc(name) + '</strong>' + (sizeStr ? ' <span style="opacity:0.75;">(' + sizeStr + ')</span>' : '');
+    audioChosen.style.background = 'rgba(55,211,153,0.12)';
+    audioChosen.style.borderColor = 'var(--success)';
+    audioChosen.style.color = '#fff';
+
+    // Update Caller card header
+    const callerName = document.querySelector('[data-screen="recording"] .caller-name');
+    if(callerName) callerName.textContent = name;
+    const callerMeta = document.querySelector('[data-screen="recording"] .caller-meta');
+    if(callerMeta) callerMeta.textContent = 'Audio file loaded · Ready to play & analyse';
+
+    const statusVal = document.querySelectorAll('[data-screen="recording"] .info-value')[1];
+    if(statusVal){
+      statusVal.textContent = 'Audio loaded';
+      statusVal.style.color = 'var(--success)';
+    }
+
+    stopAudioPlayback();
+
+    const audioUrl = URL.createObjectURL(blob);
+    activeAudio = new Audio(audioUrl);
+
+    if(explicitDuration && explicitDuration > 0){
+      updateDurationDisplay(explicitDuration);
+    }
+
+    activeAudio.addEventListener('loadedmetadata', function(){
+      if(isFinite(activeAudio.duration) && activeAudio.duration > 0){
+        updateDurationDisplay(activeAudio.duration);
+      }
+    });
+
+    activeAudio.addEventListener('timeupdate', function(){
+      if(activeAudio && totalSeconds > 0){
+        const cur = activeAudio.currentTime;
+        progressFill.style.width = Math.min(100, (cur / totalSeconds * 100)) + '%';
+        playTime.textContent = fmt(cur);
+      }
+    });
+
+    activeAudio.addEventListener('ended', function(){
+      stopAudioPlayback();
+    });
+
+    toast('✓ Audio loaded: ' + name);
+  }
+
+  const uploadBtn = document.getElementById('uploadBtn');
+  uploadBtn.addEventListener('click', function(e){
+    e.preventDefault();
+    audioFile.value = '';
+    audioFile.click();
+  });
+
+  audioFile.addEventListener('change', function(){
+    if(audioFile.files && audioFile.files[0]){
+      setAudio(audioFile.files[0], audioFile.files[0].name);
+    }
+  });
+
+  // Drag and drop audio files directly onto the card
+  const recCard = document.querySelector('[data-screen="recording"] .card');
+  if(recCard){
+    recCard.addEventListener('dragover', function(e){ e.preventDefault(); this.style.borderColor = 'var(--violet)'; });
+    recCard.addEventListener('dragleave', function(e){ e.preventDefault(); this.style.borderColor = ''; });
+    recCard.addEventListener('drop', function(e){
+      e.preventDefault();
+      this.style.borderColor = '';
+      if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]){
+        setAudio(e.dataTransfer.files[0], e.dataTransfer.files[0].name);
+      }
+    });
+  }
+
+  let recorder = null, chunks = [], recStartTime = 0, recTimer = null;
+  const recBtn = document.getElementById('recBtn');
+  recBtn.addEventListener('click', async function(){
+    if(recorder && recorder.state === 'recording'){
+      recorder.stop();
+      return;
+    }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      recorder = new MediaRecorder(stream);
+      chunks = [];
+      recStartTime = Date.now();
+
+      recBtn.textContent = 'Stop (00:00)';
+      recBtn.classList.add('recording');
+
+      recTimer = setInterval(() => {
+        const s = Math.round((Date.now() - recStartTime)/1000);
+        recBtn.textContent = 'Stop (' + fmt(s) + ')';
+      }, 500);
+
+      recorder.ondataavailable = e => {
+        if(e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = function(){
+        clearInterval(recTimer);
+        stream.getTracks().forEach(t => t.stop());
+        const recDuration = (Date.now() - recStartTime) / 1000;
+        recBtn.textContent = 'Record';
+        recBtn.classList.remove('recording');
+        const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
+        setAudio(blob, 'recording.webm', Math.max(1, recDuration));
+        toast('Recording ready (' + fmt(Math.round(recDuration)) + '). Tap "Play Recording" to listen or "Analyse Call".');
+      };
+
+      recorder.start();
+    }catch(e){
+      toast('Microphone error: ' + (e.message || e));
+    }
+  });
+
+  // ---------- Pipeline call ----------
+  let runToken = 0;
+  async function runPipeline(){
+    if(!state.online){ await checkBackend(); }
+    if(!state.online){ state.result = DEMO_RESULT; return; }
+    try{
+      let q = '';
+      if(state.audioBlob){
+        const fd = new FormData();
+        const ext = (state.audioName.match(/\.[a-z0-9]+$/i) || ['.webm'])[0];
+        fd.append('file', state.audioBlob, 'call' + ext);
+        const up = await api('/api/audio', {method:'POST', body:fd});
+        q = '?audio_id=' + up.audio_id;
+      }
+      state.result = await api('/api/analyze' + q, {method:'POST'});
+    }catch(e){
+      console.warn(e); toast('Backend error — showing demo result'); state.result = DEMO_RESULT;
+    }
+  }
+
+  // ---------- Render a result into every screen ----------
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function levelColor(score){ return score >= 70 ? 'var(--danger)' : score >= 40 ? 'var(--warning)' : 'var(--success)'; }
+  function setRing(circle, text, pct, circ){
+    circle.setAttribute('stroke-dashoffset', (circ * (1 - pct/100)).toFixed(1));
+    circle.setAttribute('stroke', levelColor(pct));
+    if(text) text.textContent = pct + '%';
+  }
+
+  function renderResult(r){
+    const sc = r.scores, match = 100 - sc.speaker_mismatch;
+    const verdictShort = r.verdict.split(' ')[0];
+    const pillCls = verdictShort === 'HIGH' ? 'pill-high' : verdictShort === 'MEDIUM' ? 'pill-medium' : 'pill-low';
+
+    // transcript
+    const isEnglishOnly = r.language === 'English';
+    const toggle = document.getElementById('translateToggle');
+    if(toggle){
+      toggle.style.display = isEnglishOnly ? 'none' : 'flex';
+    }
+
+    $('#bubbles').innerHTML = r.transcript.map(l => {
+      const meaningHtml = (!isEnglishOnly && l.en && l.en !== l.ta) ? '<div class="bubble-meaning">' + esc(l.en) + '</div>' : '';
+      return '<div class="bubble-row"><div class="bubble"><div class="bubble-tag">Unknown Caller</div>' +
+        '<div class="bubble-text">"' + esc(l.ta) + '"</div>' + meaningHtml + '</div></div>';
+    }).join('');
+    $('#translateSwitch').classList.remove('on');
+    $$('[data-screen="transcript"] > p.faint')[0].textContent = 'Language: ' + r.language;
+    const chips = r.indicators.map(i => '<div class="indicator-chip">' + esc(i) + '</div>').join('') || '<div class="faint">None detected</div>';
+    $('[data-screen="transcript"] .indicator-chips').innerHTML = chips;
+    $('[data-screen="report"] .indicator-chips').innerHTML = chips;
+
+    // voice
+    const vc = $$('[data-screen="voice"] .card');
+    const c0 = $$('circle', vc[0]); setRing(c0[1], $('.ring-num', vc[0]), sc.voice_deepfake, 201);
+    $('.analysis-result', vc[0]).textContent = sc.voice_deepfake >= 50 ? 'Possibly AI-generated' : 'Likely natural speech';
+    $('.analysis-result', vc[0]).style.color = levelColor(sc.voice_deepfake);
+    const c1 = $$('circle', vc[1]); setRing(c1[1], $('.ring-num', vc[1]), match, 201);
+    c1[1].setAttribute('stroke', levelColor(sc.speaker_mismatch));
+    $('.analysis-result', vc[1]).textContent = sc.speaker_mismatch >= 50 ? 'Speaker mismatch detected' : 'Speaker matches profile';
+    $('.analysis-result', vc[1]).style.color = levelColor(sc.speaker_mismatch);
+
+    // intent
+    const ic = $$('[data-screen="intent"] .card');
+    ic[0].innerHTML = r.intent_breakdown.map(b =>
+      '<div class="intent-row"><div class="intent-name">' + esc(b.name) + '</div><span class="pill pill-' + b.level.toLowerCase() + '">' + b.level + '</span></div>').join('');
+    const ci = $$('circle', ic[1]); setRing(ci[1], $('.ring-num', ic[1]), sc.scam_intent, 170);
+
+    // risk
+    const rows = $$('[data-screen="risk"] .score-row');
+    [sc.voice_deepfake, sc.speaker_mismatch, sc.scam_intent].forEach(function(v, i){
+      $('.score-label-row span:last-child', rows[i]).textContent = v + '%';
+      const f = $('.score-fill', rows[i]); f.dataset.target = v; f.style.background = levelColor(v);
+    });
+    const g = $$('[data-screen="risk"] .risk-gauge-wrap circle')[1];
+    g.setAttribute('stroke-dashoffset', (364 * (1 - r.overall_risk/100)).toFixed(1)); g.setAttribute('stroke', levelColor(r.overall_risk));
+    $('[data-screen="risk"] .risk-gauge-wrap text').textContent = r.overall_risk + '%';
+    const vd = $('.risk-verdict'); vd.textContent = r.verdict; vd.style.color = levelColor(r.overall_risk);
+    $('.risk-reason').textContent = r.reason;
+    $('[data-screen="risk"] .evidence-list').innerHTML = r.evidence.map(e => '<li>' + esc(e) + '</li>').join('');
+
+    // family alert card
+    $('.alert-card .pill').className = 'pill ' + pillCls;
+    $('.alert-card .pill').textContent = verdictShort + ' — ' + r.overall_risk + '%';
+
+    // warning + report
+    const wv = $$('.warning-status-val'); wv[0].textContent = verdictShort; wv[0].style.color = levelColor(r.overall_risk);
+    const rr = {};
+    $$('[data-screen="report"] .report-row').forEach(row => rr[$('.lbl', row).textContent] = $('.val', row));
+    rr['Duration'].textContent = fmt(totalSeconds);
+    rr['Language'].textContent = r.language;
+    rr['Risk'].textContent = verdictShort + ' — ' + r.overall_risk + '%'; rr['Risk'].style.color = levelColor(r.overall_risk);
+    rr['AI Voice'].textContent = sc.voice_deepfake + '% suspicious';
+    rr['Speaker Match'].textContent = match + '%';
+    rr['Scam Intent'].textContent = sc.scam_intent + '%';
+    $('#deleteBtn').disabled = false; $('#deleteBtn').style.opacity = ''; $('#deleteBtn').textContent = 'Delete Analysis';
+    $('#finalMsg').style.display = 'none';
+
+    // Update PDF report links
+    const pdfHref = (API || '') + '/api/report/pdf/' + (r.analysis_id || 'demo');
+    const dlLink = document.getElementById('downloadPdfLink');
+    if(dlLink) dlLink.href = pdfHref;
+    const rpLink = document.getElementById('reportPdfLink');
+    if(rpLink) rpLink.href = pdfHref;
+  }
+
+  // =====================================================================
+  //  Hook the new logic into the existing screen flow
+  // =====================================================================
+  // Analysis screen: run the real pipeline while the stage animation plays.
+  const _runAnalysis = runAnalysis;
+  runAnalysis = function(){
+    const my = ++runToken;
+    _runAnalysis();
+    const done = runPipeline().then(()=> { if(my === runToken) renderResult(state.result); });
+    // replace the original auto-advance (it fires after the animation) with one that also waits for the API
+    timers.forEach(t => clearTimeout(t)); timers = [];
+    const items = $$('#stageList .stage-item');
+    let d = 350; const t = [];
+    items.forEach(function(item, idx){
+      t.push(setTimeout(()=>{ $('.stage-icon', item).classList.add('processing'); $('.stage-status', item).textContent = 'Processing'; }, d));
+      d += 550;
+      t.push(setTimeout(()=>{
+        const ico = $('.stage-icon', item), st = $('.stage-status', item);
+        ico.classList.remove('processing'); ico.classList.add('done');
+        ico.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        st.textContent = 'Completed'; st.classList.add('done');
+        if(idx === 2){ ['tamil','tanglish','english'].forEach((k,i)=> t.push(setTimeout(()=> $('[data-chip="'+k+'"]').classList.add('show'), i*200))); }
+      }, d));
+      d += 250;
+    });
+    t.push(setTimeout(()=> done.then(()=> { if(my === runToken) show('transcript'); }), d + 300));
+    timers = t;
+  };
+
+  // Notify trusted family → backend
+  const _notify = document.getElementById('notifyBtn');
+  _notify.addEventListener('click', async function(){
+    state.verifyReq = null; state.verdictAnswer = null;
+    const aid = (state.result && state.result.analysis_id) ? state.result.analysis_id : 'demo';
+    toast('✉️ Dispatching emergency email with PDF report…');
+    if(state.online){
+      try{
+        state.verifyReq = await api('/api/family/notify', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({analysis_id: aid})
+        });
+        if(state.verifyReq){
+          if(state.verifyReq.recipients && state.verifyReq.recipients.length){
+            const recSpan = document.getElementById('dispatchRecipients');
+            if(recSpan) recSpan.textContent = state.verifyReq.recipients.join(', ');
+          }
+          if(state.verifyReq.pdf_url){
+            const dlLink = document.getElementById('downloadPdfLink');
+            if(dlLink) dlLink.href = (API || '') + state.verifyReq.pdf_url;
+            const rpLink = document.getElementById('reportPdfLink');
+            if(rpLink) rpLink.href = (API || '') + state.verifyReq.pdf_url;
+          }
+          const badge = document.getElementById('mailStatusBadge');
+          if(badge){
+            badge.textContent = state.verifyReq.email_status && state.verifyReq.email_status.mode === 'smtp' ? '✓ PDF Emailed via SMTP' : '✓ PDF Alert Dispatched';
+            badge.className = 'pill pill-low';
+          }
+          toast('✓ PDF report emailed to family circle!');
+        }
+      }catch(e){
+        console.warn('Notify error:', e);
+      }
+    }
+    show('familyverify');
+  });
+
+  async function sendVerify(ans){
+    state.verdictAnswer = ans;
+    const wv = $$('.warning-status-val')[1];
+    if(ans === 'no'){ wv.textContent = 'NOT VERIFIED'; wv.style.color = 'var(--danger)'; }
+    else { wv.textContent = 'VERIFIED BY FAMILY'; wv.style.color = 'var(--success)'; }
+    const rv = $$('[data-screen="report"] .report-row .val').find(v => /NOT THE FAMILY|GENUINE/.test(v.textContent));
+    if(rv){ rv.textContent = ans === 'no' ? 'NOT THE FAMILY MEMBER' : 'GENUINE (family confirmed)'; rv.style.color = ans === 'no' ? 'var(--danger)' : 'var(--success)'; }
+    if(state.verifyReq){
+      try{ await api('/api/family/respond/' + state.verifyReq.request_id, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({answer:ans})}); }catch(e){ console.warn(e); }
+    }
+  }
+  document.getElementById('btnNo').addEventListener('click', ()=> sendVerify('no'));
+  document.getElementById('btnYes').addEventListener('click', ()=> sendVerify('yes'));
+  // the existing 1.8 s auto-resolve to "NOT ME" should also be recorded in the backend
+  const _runFV = runFamilyVerify;
+  runFamilyVerify = function(){ _runFV(); timers.push(setTimeout(()=>{ if(!state.verdictAnswer) sendVerify('no'); }, 1850)); };
+
+  // Delete analysis → backend (removes stored audio too)
+  document.getElementById('deleteBtn').addEventListener('click', async function(){
+    if(state.online && state.result && state.result.analysis_id !== 'demo'){
+      try{ await api('/api/analysis/' + state.result.analysis_id, {method:'DELETE'}); }catch(e){ console.warn(e); }
+    }
+  });
+
+  // ---------- Contacts Management ----------
+  const familyList = document.getElementById('familyContactsList');
+  const addContactBtn = document.getElementById('addContactBtn');
+  const newContactName = document.getElementById('newContactName');
+  const newContactRelation = document.getElementById('newContactRelation');
+  const newContactEmail = document.getElementById('newContactEmail');
+
+  async function loadContacts(){
+    if(!familyList) return;
+    try{
+      let contacts = [];
+      if(state.online){
+        contacts = await api('/api/family/contacts');
+      } else {
+        contacts = [
+          {id:'karthika_personal', name:'Karthika', relation:'Granddaughter', email:'karthikav929@gmail.com'},
+          {id:'karthika_college', name:'Karthika (College)', relation:'Granddaughter', email:'karthika_23aia46@kgkite.ac.in'},
+          {id:'kenn', name:'Kenn', relation:'Family Member', email:'kenn62612@gmail.com'}
+        ];
+      }
+      familyList.innerHTML = contacts.map(c => {
+        const initial = (c.name || 'F')[0].toUpperCase();
+        return '<div class="contact-row">' +
+          '<div class="contact-avatar">' + esc(initial) + '</div>' +
+          '<div class="grow">' +
+            '<div class="contact-name">' + esc(c.name) + '</div>' +
+            '<div class="contact-role">' + esc(c.relation || 'Family Member') + '</div>' +
+            (c.email ? '<div class="contact-email">' + esc(c.email) + '</div>' : '') +
+          '</div>' +
+          '<span class="pill pill-low">Alert Active</span>' +
+        '</div>';
+      }).join('');
+      const emails = contacts.map(c => c.email).filter(Boolean);
+      const recSpan = document.getElementById('dispatchRecipients');
+      if(recSpan && emails.length) recSpan.textContent = emails.join(', ');
+    }catch(e){
+      console.warn('Load contacts error:', e);
+    }
+  }
+
+  if(addContactBtn){
+    addContactBtn.addEventListener('click', async function(){
+      const name = (newContactName.value || '').trim();
+      const relation = (newContactRelation.value || '').trim() || 'Family Member';
+      const email = (newContactEmail.value || '').trim();
+
+      if(!name){
+        toast('Please enter contact name');
+        newContactName.focus();
+        return;
+      }
+      if(!email || !email.includes('@')){
+        toast('Please enter a valid email address');
+        newContactEmail.focus();
+        return;
+      }
+
+      try{
+        if(state.online){
+          await api('/api/family/contacts', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name: name, relation: relation, email: email})
+          });
+        }
+        newContactName.value = '';
+        newContactRelation.value = '';
+        newContactEmail.value = '';
+        await loadContacts();
+        toast('✓ Added ' + name + ' to Family Safety Circle!');
+      }catch(e){
+        toast('Error saving contact: ' + (e.message || e));
+      }
+    });
+  }
+
+  // ---------- Live SMTP Sender Configuration ----------
+  const saveSmtpBtn = document.getElementById('saveSmtpBtn');
+  const smtpUserInput = document.getElementById('smtpUser');
+  const smtpPassInput = document.getElementById('smtpPassword');
+  const smtpStatusPill = document.getElementById('smtpStatusPill');
+
+  async function loadEmailConfig(){
+    if(!state.online) return;
+    try{
+      const cfg = await api('/api/family/email-config');
+      if(smtpUserInput && cfg.smtp_user) smtpUserInput.value = cfg.smtp_user;
+      if(smtpStatusPill){
+        if(cfg.is_configured){
+          smtpStatusPill.textContent = '✓ Live SMTP Active';
+          smtpStatusPill.className = 'pill pill-low';
+        } else {
+          smtpStatusPill.textContent = 'Simulation Mode';
+          smtpStatusPill.className = 'pill pill-medium';
+        }
+      }
+    }catch(e){
+      console.warn('Load email config error:', e);
+    }
+  }
+
+  if(saveSmtpBtn){
+    saveSmtpBtn.addEventListener('click', async function(){
+      const user = (smtpUserInput.value || '').trim();
+      const pwd = (smtpPassInput.value || '').trim();
+
+      if(!user || !user.includes('@')){
+        toast('Enter your sender Gmail address');
+        smtpUserInput.focus();
+        return;
+      }
+      if(!pwd){
+        toast('Enter your 16-letter Google App Password');
+        smtpPassInput.focus();
+        return;
+      }
+
+      try{
+        if(state.online){
+          const res = await api('/api/family/email-config', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({smtp_user: user, smtp_password: pwd})
+          });
+          if(smtpStatusPill){
+            smtpStatusPill.textContent = '✓ Live SMTP Active';
+            smtpStatusPill.className = 'pill pill-low';
+          }
+          toast('✓ Live Gmail sender configured! Alerts will be sent via ' + user);
+        }
+      }catch(e){
+        toast('Error saving SMTP settings: ' + (e.message || e));
+      }
+    });
+  }
+
+  renderResult(DEMO_RESULT);
+  loadContacts();
+  loadEmailConfig();
+
+})();
+</script>
+</body>
+</html>

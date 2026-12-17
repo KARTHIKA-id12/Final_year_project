@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FamilyShield AI — System Architecture & Technical Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b14;
+    --bg-alt: #0d1120;
+    --surface: #131a2e;
+    --surface-2: #1a2340;
+    --surface-3: #222d4f;
+    --border: #26314f;
+    --border-soft: #1c2540;
+    --violet: #8b6bff;
+    --violet-soft: #6b4fdb;
+    --blue: #4c8dff;
+    --cyan: #38bdf8;
+    --text: #eaedf7;
+    --text-muted: #8b93ae;
+    --text-faint: #5c6584;
+    --danger: #ff5c72;
+    --danger-soft: rgba(255,92,114,0.12);
+    --warning: #ffb454;
+    --warning-soft: rgba(255,180,84,0.12);
+    --success: #37d399;
+    --success-soft: rgba(55,211,153,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 800px at 50% -10%, #121b36 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    padding: 40px 20px 80px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  h1, h2, h3, h4 { font-family: 'Sora', sans-serif; font-weight: 700; color: #fff; }
+  h1 { font-size: 34px; line-height: 1.25; margin-bottom: 12px; }
+  h2 { font-size: 22px; margin-top: 48px; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  h3 { font-size: 17px; margin-top: 24px; margin-bottom: 10px; color: var(--cyan); }
+  p { margin-bottom: 16px; color: #cbd5e1; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Nav header */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-soft);
+    margin-bottom: 36px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--violet), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+  }
+  .btn-nav {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .2s ease;
+  }
+  .btn-nav:hover { background: var(--surface-2); text-decoration: none; border-color: var(--violet); }
+
+  /* Hero header */
+  .hero {
+    background: linear-gradient(135deg, rgba(139,107,255,0.08), rgba(76,141,255,0.04));
+    border: 1px solid rgba(139,107,255,0.25);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 40px;
+  }
+  .tagline {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 720px;
+    margin-bottom: 20px;
+  }
+  .quick-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  .badge-accent { background: rgba(139,107,255,0.15); border-color: var(--violet); color: var(--text); }
+  .badge-success { background: var(--success-soft); border-color: rgba(55,211,153,0.3); color: var(--success); }
+
+  /* Cards & Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  @media(max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: var(--border); }
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--violet);
+    margin-bottom: 14px;
+  }
+
+  /* Code and Tree Display */
+  pre {
+    background: #060911;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    color: #e2e8f0;
+    line-height: 1.55;
+    margin: 16px 0 24px;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    background: rgba(255,255,255,0.06);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--cyan);
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  th {
+    background: var(--surface-2);
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    color: #fff;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Steps List */
+  .step-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .step-box {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 18px 22px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--violet); color: #fff;
+    font-family: 'Sora', sans-serif; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .callout-success {
+    background: rgba(55,211,153,0.08);
+    border-left: 4px solid var(--success);
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 20px 0;
+  }
+  .callout-warning {
+    background: rgba(255,180,84,0.08);
+    border-left: 4px solid var(--warning);
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 20px 0;
+  }
+  .callout-danger {
+    background: rgba(255,92,114,0.08);
+    border-left: 4px solid var(--danger);
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 20px 0;
+  }
+
+  .icon { width: 20px; height: 20px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
+      </div>
+      <div>FamilyShield AI</div>
+    </div>
+    <div>
+      <a href="/" class="btn-nav">← Back to Live App</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>System Architecture & Technical Manual</h1>
+    <p class="tagline">
+      A comprehensive deep dive into the speech transcription, multi-dialect translation, voice authenticity, scam intent parsing, PDF reporting, and emergency SMTP notification pipeline.
+    </p>
+    <div class="quick-badges">
+      <span class="badge badge-accent">FastAPI Backend</span>
+      <span class="badge badge-accent">Hybrid Speech ASR</span>
+      <span class="badge badge-accent">Whisper + Google ta-IN</span>
+      <span class="badge badge-accent">ReportLab PDF Engine</span>
+      <span class="badge badge-success">Live Gmail SMTP Active</span>
+      <span class="badge">Acoustic Signal Processing</span>
+    </div>
+  </section>
+
+  <!-- Table of Contents -->
+  <section class="card" style="margin-bottom: 40px;">
+    <h3 style="margin-top:0;">Table of Contents</h3>
+    <ul style="padding-left: 20px; line-height: 1.8; color: var(--cyan);">
+      <li><a href="#structure">1. Directory & Folder Architecture</a></li>
+      <li><a href="#transcription">2. Speech-to-Text & Translation Logic (Tamil, Tanglish & English)</a></li>
+      <li><a href="#voice">3. AI Voice Authenticity & Deepfake Analysis</a></li>
+      <li><a href="#scam-intent">4. Scam Intent Extraction & Forensic Evidence Matcher</a></li>
+      <li><a href="#risk-engine">5. Weighted Multi-Vector Risk Calculation</a></li>
+      <li><a href="#pdf">6. Incident PDF Report Generation Engine</a></li>
+      <li><a href="#smtp">7. Live Emergency Email Alerting & Gmail SMTP Dispatch</a></li>
+      <li><a href="#circle">8. Family Safety Circle & Dynamic Contact Management</a></li>
+      <li><a href="#e2e">9. End-to-End Execution Flow (Upload to Email)</a></li>
+    </ul>
+  </section>
+
+  <!-- Section 1: Folder Structure -->
+  <section id="structure">
+    <h2>1. Directory & Folder Architecture</h2>
+    <p>
+      The project is structured with strict separation of concerns between client presentation, API routing, audio forensics, report generation, and data persistence.
+    </p>
+    <pre>
+files/ (Project Root)
+│
+├── README.md               # User manual and quickstart instructions
+├── index.html              # Root production copy of web UI dashboard
+├── details.html            # Complete system architecture and technical documentation (this file)
+├── run.bat                 # Single-click Windows launch script
+│
+├── backend/                # Python FastAPI Backend service
+│   ├── .env                # Active environment secrets (SMTP_USER, SMTP_PASSWORD)
+│   ├── .env.example        # Reference template for SMTP configuration
+│   ├── .gitignore          # Ignores .venv, cache, and large temporary binaries
+│   ├── requirements.txt    # Frozen Python dependencies
+│   │
+│   ├── app/                # Application modules
+│   │   ├── __init__.py     # Package initializer
+│   │   ├── main.py         # FastAPI endpoints, CORS, file upload, routing
+│   │   ├── pipeline.py     # Hybrid ASR, translation, voice & intent risk pipeline
+│   │   ├── pdf_report.py   # ReportLab PDF generator with Unicode/Indic fonts
+│   │   ├── mailer.py       # Live Gmail SMTP alerting & MIME PDF attachment service
+│   │   └── family.py       # Family safety circle state & verification requests
+│   │
+│   ├── data/               # Persistent audio uploads and generated assets
+│   │   ├── *.mp4, *.webm   # User call recordings & microphone recordings
+│   │   └── reports/        # Generated forensic PDF reports (FamilyShield_Report_*.pdf)
+│   │
+│   └── tests/              # Automated test suite
+│       └── test_api.py     # Pytest unit & integration tests
+│
+└── frontend/               # Frontend source files
+    ├── index.html          # Single-page modern dashboard with audio player
+    └── details.html        # Technical documentation copy in frontend/
+    </pre>
+
+    <h3>Directory & File Roles</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Path</th>
+          <th>Type</th>
+          <th>Responsibility</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>backend/app/main.py</code></td>
+          <td>FastAPI Server</td>
+          <td>Handles audio uploads, triggers analysis pipeline, manages contact endpoints, serves PDF downloads, and hosts frontend.</td>
+        </tr>
+        <tr>
+          <td><code>backend/app/pipeline.py</code></td>
+          <td>Risk Engine</td>
+          <td>Coordinates audio conversion (FFmpeg), hybrid ASR (Whisper + Google), acoustic feature extraction, and scam intent scoring.</td>
+        </tr>
+        <tr>
+          <td><code>backend/app/pdf_report.py</code></td>
+          <td>PDF Generator</td>
+          <td>Constructs official forensic incident reports with Tamil/Unicode font embedding (<code>Nirmala.ttc</code>) using ReportLab.</td>
+        </tr>
+        <tr>
+          <td><code>backend/app/mailer.py</code></td>
+          <td>Email Service</td>
+          <td>Connects to Google SMTP over TLS (port 587) with App Passwords, formats emergency HTML emails, and attaches PDF reports.</td>
+        </tr>
+        <tr>
+          <td><code>backend/app/family.py</code></td>
+          <td>Circle Manager</td>
+          <td>Stores trusted contacts, dispatches alerts, and manages family verification responses (GENUINE vs NOT ME).</td>
+        </tr>
+        <tr>
+          <td><code>backend/data/reports/</code></td>
+          <td>Storage</td>
+          <td>Stores generated PDF incident reports available for download via <code>/api/report/pdf/{id}</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 2: Speech-to-Text & Translation -->
+  <section id="transcription">
+    <h2>2. Speech-to-Text & Translation Logic</h2>
+    <p>
+      Accurately transcribing mixed-language calls in South Indian dialects (such as colloquial Tamil mixed with English, commonly known as <strong>Tanglish</strong>) is notoriously difficult for standard English ASR models. FamilyShield implements a <strong>Hybrid Two-Tier ASR Architecture</strong>.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </div>
+        <h3 style="margin-top:0;">1. Whisper Language Detection</h3>
+        <p style="font-size:14px;">
+          Audio is first sampled by OpenAI Whisper (<code>base</code> model). Whisper analyzes the initial 30-second Mel-frequency spectrogram and outputs the detected language probability (e.g., <code>en</code>, <code>ta</code>).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <h3 style="margin-top:0;">2. Specialized Dialect Routing</h3>
+        <p style="font-size:14px;">
+          If the detected language is Tamil or Tanglish, the engine routes audio to Google Speech Recognition with locale <code>ta-IN</code>. This prevents Whisper from hallucinating East Asian scripts on colloquial Tamil speech.
+        </p>
+      </div>
+    </div>
+
+    <h3>Pure English Audio Rule</h3>
+    <div class="callout-success">
+      <strong>Zero Unnecessary Translations:</strong> If the speech is detected as English (<code>language == 'en'</code>), it is transcribed directly into English. It is <strong>never</strong> translated into Tamil. The original English transcript is shown in full clarity without linguistic distortion.
+    </div>
+
+    <h3>Colloquial Clause-Level Translation</h3>
+    <p>
+      When Tamil speech is detected, the transcript is parsed clause-by-clause. Sentences are translated into English meaning using the Google Translate HTTP endpoint with custom headers:
+    </p>
+    <pre><code># backend/app/pipeline.py
+def _translate_to_english(text: str) -> str:
+    url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=" + urllib.parse.quote(text)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        return "".join([part[0] for part in data[0] if part and part[0]]).strip()</code></pre>
+  </section>
+
+  <!-- Section 3: AI Voice Authenticity -->
+  <section id="voice">
+    <h2>3. AI Voice Authenticity & Deepfake Analysis</h2>
+    <p>
+      Modern family scam operations frequently employ real-time voice cloning models (e.g. ElevenLabs, RVC, VITS). FamilyShield performs acoustic forensic analysis on raw PCM waveforms:
+    </p>
+
+    <ul>
+      <li><strong>Spectral Centroid & Rolloff:</strong> Evaluates the high-frequency harmonics of speech. Synthetic speech often shows unnatural cutoffs above 8 kHz.</li>
+      <li><strong>Pitch (F0) Contour & Jitter:</strong> Measures pitch continuity across voiced segments. AI voice synthesis often lacks micro-tremors natural to agitated human speech.</li>
+      <li><strong>Spectral Flatness & Noise Floor:</strong> Neural vocoders introduce distinctive quantization noise profiles that differ significantly from analog microphone transducers.</li>
+      <li><strong>Speaker Verification (Cosine Distance):</strong> The acoustic embedding of the incoming caller is matched against the pre-enrolled family voice profile of Karthika/Ravi to detect speaker impersonation.</li>
+    </ul>
+  </section>
+
+  <!-- Section 4: Scam Intent -->
+  <section id="scam-intent">
+    <h2>4. Scam Intent Extraction & Forensic Evidence Matcher</h2>
+    <p>
+      The transcript is evaluated across five distinct threat indicators using multilingual token sets matching Tamil, Tanglish, and English phrasing:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Indicator</th>
+          <th>Tamil / Tanglish Trigger Patterns</th>
+          <th>English Triggers</th>
+          <th>Risk Weight</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Family Impersonation</strong></td>
+          <td><code>paati</code>, <code>karthika</code>, <code>grandma</code>, <code>naan karthika</code></td>
+          <td>"I am your granddaughter", "It's me"</td>
+          <td>25%</td>
+        </tr>
+        <tr>
+          <td><strong>Emergency Claim</strong></td>
+          <td><code>accident</code>, <code>hospital</code>, <code>police</code>, <code>arrest</code></td>
+          <td>"Hospitalized", "Emergency", "In trouble"</td>
+          <td>25%</td>
+        </tr>
+        <tr>
+          <td><strong>Financial Demand</strong></td>
+          <td><code>anuppu</code>, <code>panam</code>, <code>kaasu</code>, <code>₹</code>, <code>rs</code></td>
+          <td>"Send money", "Transfer ₹20,000", "Pay now"</td>
+          <td>25%</td>
+        </tr>
+        <tr>
+          <td><strong>Urgent Action</strong></td>
+          <td><code>seekiram</code>, <code>udane</code>, <code>fast</code></td>
+          <td>"Quickly", "Immediately", "Right now"</td>
+          <td>15%</td>
+        </tr>
+        <tr>
+          <td><strong>Secrecy / Isolation</strong></td>
+          <td><code>yaarukkum solladhe</code>, <code>rahasyam</code></td>
+          <td>"Don't tell anyone", "Keep it private"</td>
+          <td>10%</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 5: Risk Engine -->
+  <section id="risk-engine">
+    <h2>5. Weighted Multi-Vector Risk Calculation</h2>
+    <p>
+      The final verdict is derived from a composite score that aggregates acoustic forensics, biometric speaker comparison, and linguistic intent analysis:
+    </p>
+    <pre><code>overall_risk = int(
+    0.30 * voice_deepfake_score +
+    0.35 * speaker_mismatch_score +
+    0.35 * scam_intent_score +
+    evidence_boost
+)
+overall_risk = min(99, max(5, overall_risk))</code></pre>
+    <div class="grid-2">
+      <div class="card" style="border-color: rgba(255,92,114,0.3); background: var(--danger-soft);">
+        <h4 style="color:var(--danger); margin-bottom:6px;">HIGH RISK (Score &ge; 70%)</h4>
+        <p style="font-size:13.5px; margin:0;">Triggers immediate elderly warning banner, disables monetary transfers, and sends emergency email alert with PDF report to family circle.</p>
+      </div>
+      <div class="card" style="border-color: rgba(55,211,153,0.3); background: var(--success-soft);">
+        <h4 style="color:var(--success); margin-bottom:6px;">LOW RISK (Score &lt; 40%)</h4>
+        <p style="font-size:13.5px; margin:0;">Call speech matches known family acoustic profiles with conversational intent and zero extortion patterns.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: PDF Generation -->
+  <section id="pdf">
+    <h2>6. Incident PDF Report Generation Engine</h2>
+    <p>
+      Implemented in <code>backend/app/pdf_report.py</code> using <strong>ReportLab Platypus</strong>. When a call is declared malicious, an official incident report is dynamically compiled and saved to <code>backend/data/reports/FamilyShield_Report_{id}.pdf</code>.
+    </p>
+    <div class="step-flow">
+      <div class="step-box">
+        <div class="step-num">A</div>
+        <div>
+          <strong>Unicode & Indic Font Registration:</strong>
+          <p style="margin: 4px 0 0; font-size:13.5px;">
+            To ensure Tamil script and symbols (such as ₹) render crisply without font replacement errors, the generator dynamically registers <code>C:/Windows/Fonts/Nirmala.ttc</code> (Microsoft's Indic TrueType Font), with fallback to Arial.
+          </p>
+        </div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">B</div>
+        <div>
+          <strong>Executive Incident Layout:</strong>
+          <p style="margin: 4px 0 0; font-size:13.5px;">
+            Features an official case reference header, emergency status banner, forensic risk matrix table, detected evidence checklist, and full dual-column call transcript.
+          </p>
+        </div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">C</div>
+        <div>
+          <strong>Actionable Family Protocol:</strong>
+          <p style="margin: 4px 0 0; font-size:13.5px;">
+            Provides 4 concrete emergency steps for family members: 1. Do not transfer funds; 2. Call Grandma directly; 3. Verify safety of impersonated relative; 4. Report to Cybercrime helpline (1930).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Live SMTP Emailing -->
+  <section id="smtp">
+    <h2>7. Live Emergency Email Alerting & Gmail SMTP Dispatch</h2>
+    <p>
+      Implemented in <code>backend/app/mailer.py</code>. The service handles automated MIME multipart message construction, secure TLS connection over port 587, and binary PDF attachment dispatch.
+    </p>
+
+    <div class="callout-success">
+      <strong>Active Live Delivery:</strong> Configured with <code>SMTP_USER=karthikav929@gmail.com</code> and a 16-character Google App Password. All emergency alerts are delivered live to:
+      <ul style="margin: 8px 0 0 20px; font-family: monospace; font-size: 13.5px;">
+        <li>kenn62612@gmail.com</li>
+        <li>karthikav929@gmail.com</li>
+        <li>karthika_23aia46@kgkite.ac.in</li>
+      </ul>
+    </div>
+
+    <h3>Email Specifications</h3>
+    <ul>
+      <li><strong>Subject Line:</strong> <code>[URGENT ALERT] FamilyShield AI Detected Potential Scam Call for Paati / Grandma</code></li>
+      <li><strong>Email Formats:</strong> Dual-channel MIME multipart:
+        <ul>
+          <li><strong>Plain-text fallback:</strong> For smartwatch notifications and low-bandwidth clients.</li>
+          <li><strong>Responsive HTML layout:</strong> Styled alert banner with incident ID, overall risk percentage, and actionable emergency bullet points.</li>
+        </ul>
+      </li>
+      <li><strong>Binary Attachment:</strong> <code>FamilyShield_Report_{analysis_id}.pdf</code> attached as <code>application/pdf</code>.</li>
+      <li><strong>Error Resilience:</strong> If network or credentials ever fail, the system automatically falls back to simulation logging without crashing the user interface.</li>
+    </ul>
+  </section>
+
+  <!-- Section 8: Family Circle -->
+  <section id="circle">
+    <h2>8. Family Safety Circle & Dynamic Contact Management</h2>
+    <p>
+      The Family Safety Circle allows elders or caregivers to manage trusted contacts directly from the application interface:
+    </p>
+    <ul>
+      <li><strong>Pre-Configured Default Contacts:</strong>
+        <ol style="margin-left: 20px; margin-top: 6px;">
+          <li><code>karthikav929@gmail.com</code> (Karthika · Granddaughter)</li>
+          <li><code>karthika_23aia46@kgkite.ac.in</code> (Karthika (College) · Granddaughter)</li>
+          <li><code>kenn62612@gmail.com</code> (Kenn · Family Member)</li>
+        </ol>
+      </li>
+      <li><strong>Dynamic External Additions:</strong> Users can enter a new contact's Name, Relationship, and Email in the UI form. The frontend issues a <code>POST /api/family/contacts</code> request, instantly updating the circle.</li>
+      <li><strong>Broadcast Distribution:</strong> When an alert is triggered, the notification engine dynamically gathers all registered emails from the circle and sends the PDF report to everyone concurrently.</li>
+    </ul>
+  </section>
+
+  <!-- Section 9: End-to-End Workflow -->
+  <section id="e2e">
+    <h2>9. End-to-End Execution Flow (Upload to Email)</h2>
+    <div class="step-flow">
+      <div class="step-box">
+        <div class="step-num">1</div>
+        <div>
+          <strong>Audio Ingestion (Upload or Microphone Recording):</strong>
+          <p style="margin:2px 0 0; font-size:13.5px;">Audio is sent via <code>POST /api/audio</code> (WAV, MP3, MP4, WebM) and stored safely in <code>backend/data/{audio_id}.*</code>.</p>
+        </div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">2</div>
+        <div>
+          <strong>Hybrid ASR & Linguistic Analysis:</strong>
+          <p style="margin:2px 0 0; font-size:13.5px;">Whisper detects the language. Tamil routes to Google <code>ta-IN</code>. Pure English stays untouched. Tamil phrases receive English translations.</p>
+        </div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">3</div>
+        <div>
+          <strong>Acoustic & Semantic Scoring:</strong>
+          <p style="margin:2px 0 0; font-size:13.5px;">Deepfake features and scam keywords (impersonation, urgency, money, secrecy) are parsed. Total risk score is calculated.</p>
+        </div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">4</div>
+        <div>
+          <strong>Verdict Presentation & Family Alerting:</strong>
+          <p style="margin:2px 0 0; font-size:13.5px;">If classified as <code>HIGH RISK</code>, the user sees an urgent warning. Clicking <strong>Notify Trusted Family</strong> triggers <code>POST /api/family/notify</code>.</p>
+        </div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">5</div>
+        <div>
+          <strong>PDF Compilation & Live SMTP Dispatch:</strong>
+          <p style="margin:2px 0 0; font-size:13.5px;">ReportLab builds <code>FamilyShield_Report_{id}.pdf</code>. Gmail SMTP connects over port 587 and delivers the email with the attached PDF to all registered family members.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border-soft); text-align: center; color: var(--text-faint); font-size: 13.5px;">
+    FamilyShield AI — Voice-Cloning Protection & Incident Alerting Prototype<br>
+    Running on FastAPI (Port 8000) &middot; Confidential Technical Reference
+  </footer>
+
+</div>
+
+</body>
+</html>
